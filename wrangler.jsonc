@@ -1,5 +1,5 @@
 {
-  "name": "plykit-edge-preview",
+  "name": "plykit",
   "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
