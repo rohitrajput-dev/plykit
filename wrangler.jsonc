@@ -1,5 +1,6 @@
 {
   "name": "plykit",
+  "keep_vars":true,
   "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
