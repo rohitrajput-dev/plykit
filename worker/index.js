@@ -1,3 +1,4 @@
+import {support} from "./support.js";
 import QRCode from "qrcode/lib/browser.js";
 import { PDFDocument } from "pdf-lib";
 
@@ -25,6 +26,7 @@ export default {
       if (request.method==='POST' && ['/api/qr','/api/pdf/merge'].includes(url.pathname) &&
           (request.headers.get('X-Plykit-Action')!=='process'||(request.headers.has('Origin')&&request.headers.get('Origin')!==url.origin)))return json({error:'invalid_origin_or_action'},403)
       switch (url.pathname) {
+        case "/api/support": return await support(request,env);
         case "/api/health":
           return handleHealth(request, env);
         case "/api/qr":

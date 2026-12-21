@@ -57,7 +57,8 @@ export function extractor(o,signal,onStatus){
  let worker,queued,scanned=[],skipped=[],uncertain=[],fallback=[],problem=''
  const mode=o.source||'auto',forced=mode==='ocr',detailed=o.detail==='detail'
  let addedScript=false
- const codes=o.codes||['eng']
+ const codes=o.codes||['auto']
+ const notes=new Set()
  let failed=false
  function close(){
    worker?.terminate();worker=null
@@ -96,6 +97,7 @@ export function extractor(o,signal,onStatus){
          if(data.loadProblem)return error('Could not load the '+(byCode[data.loadProblem]?.name||'selected')+' pack. Check your connection or choose an included pack.')
          return error('Could not process this scan. Use a current browser or try fewer languages.')
        }
+       if(data.detecting)onStatus('Checking writing scripts on '+current+'…')
        if(data.result){complete();resolve(data.result)}
        else if(typeof data.progress==='number')onStatus(`Reading ${current} · ${Math.round(data.progress*100)}%`)
      }
@@ -121,6 +123,12 @@ export function extractor(o,signal,onStatus){
      pixels=raster(ctx,c.width,c.height)
    }finally{c.width=c.height=1}
    const result=await recognize(pixels,isImage?200:Math.max(70,Math.round(scale*72)),current,viewport.width>=viewport.height*1.65)
+   if(result.codes){
+    notes.add('Automatic OCR used '+result.codes.map(k=>byCode[k]?.name||k).join(' + ')+'.')
+    if(result.turned)notes.add('Corrected page rotation.')
+    if(result.uncertain||result.confidence<70)notes.add('Script detection or recognition was uncertain. Check the text or select languages manually.')
+    if(result.missing)notes.add('Could not load '+(byCode[result.missing]?.name||result.missing)+'. Text may be incomplete. Check your connection and retry.')
+   }
    result.text=result.text.replace(/([क-हक़-य़]़?्)\u200d(?=[क-हक़-य़])/gu,'$1')
    return result
  }
@@ -130,7 +138,7 @@ export function extractor(o,signal,onStatus){
      try{
        const result=await scan(bitmap,'image')
        if(!result.text)fail('No text found. Choose the languages in the image, use a sharper picture or switch to Detailed.')
-       return {text:result.text,note:(result.confidence<70?'Some letters were hard to read. ':'')+'Review names and numbers before using the text.'}
+       return {text:result.text,temporary:!!result.missing,note:[...notes].join(' ')+' '+(result.confidence<70?'Some letters were hard to read. ':'')+'Review names and numbers before using the text.'}
      }finally{bitmap.close?.()}
    },
    async read(page,number){
@@ -160,7 +168,7 @@ export function extractor(o,signal,onStatus){
    },
    finish(pages){
      if(!pages.some(t=>t.trim()))fail(mode==='native'?'No selectable text found. Choose OCR and the languages in the document to read the page images.':'No readable text found. Try a clearer, upright scan or select the correct languages.')
-     let messages=[]
+     let messages=[...notes]
      if(scanned.length)messages.push('OCR used on '+scanned.length+' of '+pages.length+(pages.length===1?' page.':' pages.')+' Review names, spelling and numbers.')
      else messages.push('Used the text stored in the PDF. If characters look wrong, select the document languages and retry with OCR.')
      if(addedScript)messages.push('Included the Hindi OCR model because the damaged text contains Devanagari. For other languages, select the correct packs.')

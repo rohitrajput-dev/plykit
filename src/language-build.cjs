@@ -25,3 +25,7 @@ fs.appendFileSync(out+'../licenses.txt','\n\n'+fs.readFileSync('font-licenses.tx
 
 
 fs.appendFileSync(out+'../licenses.txt','\nCompact script packs for Latin, Devanagari and Cyrillic were adapted from Tesseract tessdata_fast 4.1.0 by omitting the word dictionaries. Additional models come from https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0 and use the Apache 2.0 license above.\n')
+
+fs.copyFileSync('osd.bin',out+'osd.bin')
+for(const [name,variant] of [['auto','-simd'],['auto-basic','']])fs.copyFileSync(tess+'tesseract-core'+variant+'.wasm.js',out+'ocr-'+name+'.js')
+fs.appendFileSync(out+'../licenses.txt','\nOSD model from Debian tesseract-ocr-osd (tessdata_fast), © 1988–1995 Hewlett Packard Company, 2006–2022 Google Inc. Apache 2.0.\n')

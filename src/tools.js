@@ -44,7 +44,7 @@ auto:'UTF-8 or Unicode with BOM','utf-8':'UTF-8','utf-16le':'UTF-16 LE','utf-16b
 'windows-1253':'Greek · Windows-1253','windows-1254':'Turkish · Windows-1254','windows-1255':'Hebrew · Windows-1255','windows-1256':'Arabic · Windows-1256','windows-1257':'Baltic · Windows-1257','windows-1258':'Vietnamese · Windows-1258','windows-874':'Thai · Windows-874',
 'gb18030':'Chinese · GB18030','big5':'Traditional Chinese · Big5','shift_jis':'Japanese · Shift JIS','euc-jp':'Japanese · EUC-JP','euc-kr':'Korean · EUC-KR'})+check('bom','Add UTF-8 byte order mark',false)+hint('For older text files, choose the original encoding and check the preview. A wrong choice can produce readable but incorrect characters.')
 case 'pdf-jpg':case 'pdf-png':return pages+select('scale','Resolution',{2:'144 DPI',3:'216 DPI',1:'72 DPI'})+hint('One '+(id==='pdf-png'?'PNG':'JPG')+' per page. Multiple images download together as a ZIP.')
-case 'extract-text':case 'image-text':return (id==='extract-text'?pages+select('source','Text source',{auto:'Automatic',native:'Embedded only · fastest',ocr:'OCR on all pages'}):'')+select('detail','Scan quality',{fast:'Fast',detail:'Detailed · small print'})+pickerHTML()+hint(id==='extract-text'?'Automatic reads embedded text first. Choose all scan languages. With English alone, damaged Devanagari text can also trigger the included Hindi model.':'Use a clear, upright image. Choose all the languages that appear in it.')
+case 'extract-text':case 'image-text':return (id==='extract-text'?pages+select('source','Text source',{auto:'Automatic',native:'Embedded only · fastest',ocr:'OCR on all pages'}):'')+select('detail','Scan quality',{fast:'Fast',detail:'Detailed · small print'})+pickerHTML()+hint(id==='extract-text'?'Automatic reads embedded text first. Scanned pages use OCR as needed.':'Use a clear, upright image. For difficult scans, try Detailed or choose languages manually.')
 case 'remove-pages':return field('pages','Pages to remove','e.g. 1, 3-5')+hint('The remaining pages stay in their original order.')
 case 'clean-text':return check('trim','Trim each line')+check('spaces','Collapse spaces')+check('blank','Remove empty lines')
 case 'unicode':return hint('Each line shows the position, Unicode code point, character, and UTF-8 bytes.')
@@ -253,7 +253,7 @@ cropRect()
 q('#reset').onclick=()=>{
 reset()
 if(busy){idle();return}
-files=[];dims=null;form.reset();if(id==='timestamp')setNow()
+files=[];dims=null;form.reset();languagePicker?.reset();if(id==='timestamp')setNow()
 if(filesOnly){fileList();q('#preview').replaceChildren()}
 init()}
 let shareFile

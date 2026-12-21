@@ -14,8 +14,9 @@ function defaults(){
  return [code||'eng']
 }
 export const pickerHTML=()=>`<div class="languages">
-<div class="lang-heading"><strong>OCR languages</strong><small id="pack-count"></small></div>
-<div class="selection-row"><div class="chosen"></div><button type="button" id="edit-langs" aria-controls="lang-panel" aria-expanded="false">${icon('Languages',17)} Choose languages</button></div>
+<div class="lang-heading"><strong>OCR languages</strong><button type="button" class="secondary" id="auto-mode" aria-pressed="true">Auto-detect</button></div>
+<div id="manual-heading" class="lang-heading"><strong>Manual selection</strong><small id="pack-count"></small></div>
+<div class="selection-row"><div class="chosen"></div><button type="button" id="edit-langs" aria-controls="lang-panel" aria-expanded="false">${icon('Languages',17)} Advanced · choose languages</button></div>
 <div id="lang-panel" hidden>
 <input type="search" id="lang-search" placeholder="Search languages or scripts" aria-label="Search languages or scripts" autocomplete="off">
 <div class="lang-options"></div>
@@ -23,8 +24,23 @@ export const pickerHTML=()=>`<div class="languages">
 <p id="pack-info"></p></div>`
 export function setupPicker(el,onEdit){
  const q=s=>$(s,el),panel=q('#lang-panel'),button=q('#edit-langs'),search=q('#lang-search'),area=q('.lang-options')
- let chosen=defaults()
+ let chosen=defaults(),automatic=true
+ const mode=q('#auto-mode')
+ function switchMode(value){
+   automatic=value
+   panel.hidden=true;button.setAttribute('aria-expanded','false')
+   draw();onEdit()
+ }
+ mode.onclick=()=>switchMode(!automatic)
  function draw(){
+   mode.setAttribute('aria-pressed',String(automatic))
+   mode.textContent=automatic?'✓ Auto-detect':'Use auto-detect'
+   q('#manual-heading').hidden=automatic
+   q('.chosen').hidden=automatic
+   if(automatic){
+    q('#pack-info').textContent='Detects writing scripts on each scan. Short or mixed text may need manual correction. Extra models may download from jsDelivr or GitHub. Your files stay on this device.'
+    return
+   }
    const codeSet=new Set(chosen)
    q('.chosen').innerHTML=chosen.map(k=>`<button type="button" data-pack="${k}" aria-label="Remove ${esc(byCode[k].name)}">${esc(byCode[k].name)}${icon('X',14)}</button>`).join('')
    q('#pack-count').textContent=chosen.length+' of 5 selected'
@@ -54,7 +70,7 @@ export function setupPicker(el,onEdit){
    if(ev.key==='Escape'){ev.preventDefault();toggle(false)}
    if(ev.key==='Enter'){ev.preventDefault();area.querySelector('button')?.click()}
  }
- button.onclick=()=>toggle(panel.hidden)
+ button.onclick=()=>{if(automatic)switchMode(false);toggle(panel.hidden)}
  q('#lang-done').onclick=()=>toggle(false)
  el.onclick=ev=>{
    const b=ev.target.closest('[data-pack]')
@@ -70,5 +86,5 @@ export function setupPicker(el,onEdit){
    onEdit()
  }
  draw()
- return {codes:()=>[...chosen],update:mode=>{el.hidden=mode==='native';panel.hidden=true;button.setAttribute('aria-expanded','false')},close:()=>{panel.hidden=true;button.setAttribute('aria-expanded','false')}}
+ return {reset:()=>switchMode(true),codes:()=>automatic?['auto']:[...chosen],update:mode=>{el.hidden=mode==='native';panel.hidden=true;button.setAttribute('aria-expanded','false')},close:()=>{panel.hidden=true;button.setAttribute('aria-expanded','false')}}
 }

@@ -2386,3 +2386,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 Compact script packs for Latin, Devanagari and Cyrillic were adapted from Tesseract tessdata_fast 4.1.0 by omitting the word dictionaries. Additional models come from https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0 and use the Apache 2.0 license above.
+
+OSD model from Debian tesseract-ocr-osd (tessdata_fast), © 1988–1995 Hewlett Packard Company, 2006–2022 Google Inc. Apache 2.0.

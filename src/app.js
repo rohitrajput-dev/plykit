@@ -1,7 +1,7 @@
 import {metadata,pathFor} from './search.js'
 import {catalog,lookup,categories} from './catalog'
 import {$,$$,escape,icon,badge,get,set,toast,act} from './ui'
-import {workspace} from './tools'
+import {sizes,variants} from './hero.js'
 const page=$('#app')
 const brand=`<a class="brand" href="#home" aria-label="Plykit home"><img src="/assets/logo.svg" width="38" height="40" alt="">Plykit</a>`
 const title="Plykit — Your everyday toolkit", cats=Object.keys(categories)
@@ -11,18 +11,19 @@ const savedList=k=>{let x=get(k,[]);return Array.isArray(x)?x.filter(lookup):[]}
 let favorites=savedList('favorites'), recent=savedList('recent'), query="",category="All",scope="home",cleanup=()=>{},lastY=0,prev=''
 const heart=t=>{const v=favorites.includes(t.id),label=(v?'Remove from favorites':'Add to favorites');return `<button type="button" class="heart" data-star="${t.id}" aria-label="${label} · ${t.name}" title="${label}" aria-pressed="${v}">${icon('Heart',19)}</button>`}
 const categoryBtn=(c,menu=false)=>`<button data-cat="${c}" ${menu?'data-menu-item':''} aria-pressed="${category===c && scope==='home'}">${icon(categories[c],18)}${c==='All'?'All tools':c}${menu?' <small>'+catalog.filter(t=>c==='All'||t.cat===c).length+'</small>':''}</button>`
+import {openSupport} from './support.js'
 const nav=()=>`<header><div class="wrap nav">${brand}
 <nav aria-label="Navigation"><a href="#home" class="${scope==='home'?'current':''}">Home</a>
 <div class="category-menu"><button id="menu" aria-label="Categories" aria-controls="catpop" aria-expanded="false"><span class="menu-icon">${icon("LayoutGrid",20)}</span><span class="menu-title">Categories</span>${icon('ChevronDown',16)}</button>
 <div class="popup" id="catpop" hidden>${cats.map(c=>categoryBtn(c,true)).join('')}</div></div>
-</nav>
+<button data-do="support" class="support-nav" aria-label="Support" title="Support" aria-haspopup="dialog">${icon("MessageCircle",19)}<span>Support</span></button></nav>
 <div class="actions"><a href="#favorites" aria-label="Favorites" class="${scope==='favorites'?'current':''}">${icon('Heart',19)}<span>Favorites</span></a>
 <a href="#recent" aria-label="Recent" class="${scope==='recent'?'current':''}">${icon('History',20)}<span>Recent</span></a><i></i><span id="switch"></span></div>
 </div></header>`
 function theme(){document.documentElement.dataset.theme=mode;$('#switch').innerHTML=act('theme',mode==='dark'?'Sun':'Moon',mode==='dark'?'Use light mode':'Use dark mode','theme')}
-const footer=`<footer><div class="wrap">${brand}<button data-do="privacy">Privacy</button><button data-do="help">Help &amp; shortcuts</button><a href="/licenses.txt" target="_blank" rel="noopener">Licenses</a></div></footer><dialog id="info"><div class="info-wrap">${act('close','X','Close','close')}<article></article></div></dialog>`
+const footer=`<footer><div class="wrap">${brand}<button data-do="support" aria-haspopup="dialog">Support</button><button data-do="privacy">Privacy</button><button data-do="help">Help &amp; shortcuts</button><a href="/licenses.txt" target="_blank" rel="noopener">Licenses</a></div></footer><dialog id="info"><div class="info-wrap">${act('close','X','Close','close')}<article></article></div></dialog>`
 function showInfo(help){
-$('article').innerHTML=help?`<h2>Help &amp; shortcuts</h2><p>Choose a tool from Home, or press <kbd>/</kbd> or <kbd>Ctrl K</kbd> to search. On Mac, use <kbd>⌘ K</kbd>. Press <kbd>Enter</kbd> to open the first result. Press <kbd>Esc</kbd> to clear your search.</p><p>Use the heart on any tool to save it in Favorites. Recent shows the last 12 tools you opened on this device.</p><h3>Having trouble?</h3><p>Check the allowed formats and size limit shown beside the input. If a file won't open, export a new, unlocked copy in the original app and try again. Keep the tool open until you download your result.</p><p>On a phone or tablet, tap Download. If Share appears, you can also use the device’s save options. In an in-app browser with restricted downloads, open the site in your regular browser.</p><h3>Multilingual documents</h3><p>For selectable PDFs, Embedded only is fastest. For scans, choose the languages on the page in PDF Text Extractor or Image to Text. If an exact language is missing, try a shared script. Check spelling and numbers after OCR. For plain text that looks garbled, use Text Encoding Converter and select its original encoding.</p>`:`<h2>Privacy on Plykit</h2><p>Processing is local by default. Only when you check the server option for a QR code or PDF merge will that input be sent to this site’s Cloudflare Worker. The Worker processes it in memory without storing the result. A failed request may still reach the server before local fallback. The host may record ordinary requests. Some OCR packs download from jsDelivr or GitHub. These services can see which pack your browser requests and your IP address. OCR documents and extracted text stay here.</p><p>This browser stores your favorite and recent tool names, theme, sort order, view, and OCR language choices. It can also cache public language packs. You can erase them below. Tool inputs and outputs are temporary and cleared when you leave the tool.</p><button class="secondary" data-do="forget">Clear local preferences</button>`
+$('article').innerHTML=help?`<h2>Help &amp; shortcuts</h2><p>Choose a tool from Home, or press <kbd>/</kbd> or <kbd>Ctrl K</kbd> to search. On Mac, use <kbd>⌘ K</kbd>. Press <kbd>Enter</kbd> to open the first result. Press <kbd>Esc</kbd> to clear your search.</p><p>Use the heart on any tool to save it in Favorites. Recent shows the last 12 tools you opened on this device.</p><h3>Having trouble?</h3><p>Check the allowed formats and size limit shown beside the input. If a file won't open, export a new, unlocked copy in the original app and try again. Keep the tool open until you download your result.</p><p>On a phone or tablet, tap Download. If Share appears, you can also use the device’s save options. In an in-app browser with restricted downloads, open the site in your regular browser.</p><h3>Multilingual documents</h3><p>For selectable PDFs, Embedded only is fastest. Scans use automatic script detection. If the output looks wrong, choose languages under Advanced. If an exact language is missing, try a shared script. Check spelling and numbers after OCR. For plain text that looks garbled, use Text Encoding Converter and select its original encoding.</p>`:`<h2>Privacy on Plykit</h2><p>Support messages and optional reply addresses are emailed to Plykit through Cloudflare and kept in the support inbox. No email address is required. Tool processing is local by default. Only when you check the server option for a QR code or PDF merge will that input be sent to this site’s Cloudflare Worker. The Worker processes it in memory without storing the result. A failed request may still reach the server before local fallback. The host may record ordinary requests. Some OCR packs download from jsDelivr or GitHub. These services can see which pack your browser requests and your IP address. OCR documents and extracted text stay here.</p><p>This browser stores your favorite and recent tool names, theme, sort order, view, and OCR language choices. It can also cache public language packs. You can erase them below. Tool inputs and outputs are temporary and cleared when you leave the tool.</p><button class="secondary" data-do="forget">Clear local preferences</button>`
 $('#info').showModal()
 }
 const search=()=>`<div class="search">${icon('Search',23)}<input type="search" id="search" autocomplete="off" aria-label="Search tools" placeholder="Search for a tool..." value="${escape(query)}"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd>${act('clear','X','Clear search','clear')}</div>`
@@ -30,7 +31,7 @@ function home(){
 return `<main class="wrap home">${scope==='home'?`<div class="hero"><div class="hero-copy"><h1>Your everyday <em>toolkit.</em></h1>
 <p>Convert, edit, compress, and more. Local processing by default.</p>${search()}
 <div class="details"><span>${icon('ShieldCheck',18)}Local by default</span><b></b><span>${icon('Zap',17)}Free to use</span><b></b><span>${icon('UserRoundCheck',18)}No sign-up</span></div></div>
-<div class="art"><img src="/assets/kit.webp" width="960" height="640" alt="" fetchpriority="high"></div></div>`:
+<div class="art"><picture><source type="image/avif" srcset="${variants('avif')}" sizes="${sizes}"><img src="/assets/hero-540.webp" srcset="${variants('webp')}" sizes="${sizes}" width="810" height="540" alt="" fetchpriority="high"></picture></div></div>`:
 `<div class="sub"><h1>${scope==='favorites'?'Favorites':'Recently used'}</h1>${search()}</div>`}
 <div class="catalog" id="catalog"><div class="filterbar" ${scope==='home'?'':'hidden'}>${cats.map(c=>categoryBtn(c)).join('')}</div>
 <div class="toolsHead"><div class="count" aria-live="polite"></div><div class="sorts">${scope==='recent'?`<button data-do="clear-recent" class="reset">Clear history</button>`:`<div class="sort">${icon('ArrowDownWideNarrow',18)}<select aria-label="Sort tools" id="sort"><option value="popular">Popular</option><option value="az">A to Z</option><option value="za">Z to A</option></select>${icon('ChevronDown',16)}</div>`}
@@ -85,7 +86,17 @@ page.innerHTML=nav()+(t?`<main class="wrap workspace"><a class="back" href="#${p
 theme()
 if(t){
 recent=[t.id,...recent.filter(id=>id!==t.id)].slice(0,12);set("recent",recent)
-cleanup=workspace(t,$('#stage'))
+const stage=$('#stage')
+stage.setAttribute('role','status')
+stage.textContent='Loading tool…'
+import('./tools').then(({workspace})=>{
+ if(!stage.isConnected)return
+ stage.removeAttribute('role')
+ stage.textContent=''
+ cleanup=workspace(t,stage)
+}).catch(()=>{
+ if(stage.isConnected)stage.innerHTML='Could not load this tool. Check your connection and <a href="'+pathFor(t)+'">reload this page</a>.'
+})
 scrollTo(0,0)
 }else{
 render();$('#search').oninput=e=>{query=e.target.value;render()}
@@ -123,6 +134,7 @@ if(action==='clear'){$('#search').value=query='';render();$('#search').focus()}
 if(action==='grid'||action==='list'){view=action;set('view',view);render()}
 if(action==='clear-recent'){recent=[];set('recent',recent);render()}
 if(action==='browse')goHome()
+if(action==='support')openSupport()
 if(action==='privacy'||action==='help')showInfo(action==='help')
 if(action==='close')$('#info').close()
 if(action==='forget'){
