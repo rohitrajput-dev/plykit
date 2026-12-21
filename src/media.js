@@ -140,10 +140,37 @@ const saved=100*(1-blob.size/file.size)
 return {blob,name:nameOf(file)+'-'+({'image-compressor':'compressed','image-editor':'edited','image-resizer':'resized','image-converter':'converted',crop:'cropped'}[id]||'image')+'.'+(fmt==='jpeg'?'jpg':fmt),preview:true,note:`${c.width} × ${c.height} px · ${bytes(file.size)} to ${bytes(blob.size)}`+(id==='image-compressor'?(saved>0?' · '+saved.toFixed(1)+'% smaller':' · No size savings. Try a lower quality or switch format.'):'')}
 }finally{img.close?.();if(output)output.width=output.height=1}
 }
-export async function imagePdfs(files){
+// A plain baseline JPEG can be embedded without decoding a second time.
+// Keep the normal rendering path for EXIF orientation, color profiles, CMYK,
+// progressive scans, comments, thumbnails and other metadata.
+function plainJpeg(b){
+ if(b[0]!==255||b[1]!==216||b[2]!==255||b[3]!==224||b[4]!==0||b[5]!==16||
+    b[6]!==74||b[7]!==70||b[8]!==73||b[9]!==70||b[10]||b[18]||b[19])return false
+ let frame=false
+ for(let i=20;i+4<b.length&&b[i]===255;){
+  const kind=b[i+1],len=256*b[i+2]+b[i+3]
+  if(len<2||i+len+2>b.length)return false
+  if(kind===192){
+   if(frame||len!==17||b[i+4]!==8||b[i+9]!==3)return false
+   frame=true
+  }else if(kind===218){
+   if(!frame||len!==12||b[i+4]!==3)return false
+   for(let j=i+len+2;j<b.length-1;j++)if(b[j]===255){
+    const marker=b[++j]
+    if(marker===217)return j===b.length-1
+    if(marker!==0&&(marker<208||marker>215))return false
+   }
+   return false
+  }else if(![196,219,221].includes(kind))return false
+  i+=len+2
+ }
+ return false
+}
+export async function imagePdfs(files,signal){
 let converted=[],size=0
 for(const f of files){
-let {blob}=await imageProcess('image-pdf',f,{format:'png'})
+if(signal?.aborted)fail('Canceled.')
+const blob=f.type==='image/jpeg'&&plainJpeg(await data(f))?f:(await imageProcess('image-pdf',f,{format:'png'})).blob
 if((size+=blob.size)>96*MB)fail('These images expand to over 96 MB. Create a smaller batch.')
 converted.push(blob)}
 return converted

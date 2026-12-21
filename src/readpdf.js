@@ -1,3 +1,4 @@
+export const warmPDF=()=>import('./reader.mjs')
 import {embedded} from './pdftext'
 import {data,createZip,MB,nameOf,pageList} from './files'
 import {canvas,encode} from './media'
@@ -22,7 +23,7 @@ export async function readPDF(id,file,o,signal,onStatus=()=>{}){
 let task
 const reader=id==='extract-text'
 try{
-const pdfjs=await import('./reader.mjs')
+const pdfjs=await warmPDF()
 pdfjs.GlobalWorkerOptions.workerSrc=new URL('reader.worker.mjs',import.meta.url).href
 const base=new URL('./pdf/',import.meta.url).href
 const tail=await file.slice(-2048).text()

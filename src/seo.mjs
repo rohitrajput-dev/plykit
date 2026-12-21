@@ -1,3 +1,4 @@
+import {faq} from './faq.js'
 import fs from 'node:fs'
 import {catalog} from './catalog.js'
 import {base,pathFor,metadata} from './search.js'
@@ -14,7 +15,7 @@ for(const t of pages){
  const {url,title,description,json}=metadata(t)
  const dir='../dist'+pathFor(t)
  fs.mkdirSync(dir,{recursive:true})
- const intro=t?'<a href="/">All tools</a><h1>'+esc(t.name)+'</h1><p>'+esc(t.desc)+'</p><h2>Related tools</h2><ul>'+links(catalog.filter(i=>i!==t&&i.cat===t.cat).slice(0,4))+'</ul>':'<h1>Plykit</h1><p>'+description+'</p><ul>'+links(catalog)+'</ul>'
+ const intro=t?'<a href="/">All tools</a><h1>'+esc(t.name)+'</h1><p>'+esc(t.desc)+'</p><h2>Related tools</h2><ul>'+links(catalog.filter(i=>i!==t&&i.cat===t.cat).slice(0,4))+'</ul>':'<h1>Plykit</h1><p>'+description+'</p><ul>'+links(catalog)+'</ul>'+faq
  fs.writeFileSync(dir+'index.html',`<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

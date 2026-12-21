@@ -28,10 +28,31 @@ export async function support(req,env){
   if(data.screenshot!==undefined){
    const raw=data.screenshot
    if(typeof raw!=='string'||raw.length>1398104||!raw.startsWith('/9j/'))return json({error:'image'},422)
-   let bin
-   try{bin=atob(raw)}catch{return json({error:'image'},422)}
-   if(bin.length<100||bin.length>1048576||!bin.endsWith('\xff\xd9'))return json({error:'image'},422)
-   attachments=[{filename:'screenshot.jpg',type:'image/jpeg',disposition:'attachment',content:raw}]
+   let jpeg
+   try{
+    if(typeof Uint8Array.fromBase64==='function')jpeg=Uint8Array.fromBase64(raw)
+    else{
+     const decoded=atob(raw)
+     jpeg=new Uint8Array(decoded.length)
+     for(let i=0;i<decoded.length;i++)jpeg[i]=decoded.charCodeAt(i)
+    }
+   }catch{return json({error:'image'},422)}
+   const size=jpeg.length
+   if(size<100||size>1048576||jpeg[size-2]!==255||jpeg[size-1]!==217)return json({error:'image'},422)
+   // Require a JPEG frame with bounded dimensions before accepting an attachment.
+   let frame=false
+   for(let i=2;i+8<size&&jpeg[i]===255;){
+    const marker=jpeg[i+1],length=jpeg[i+2]*256+jpeg[i+3]
+    if(length<2||i+length+2>size||marker===218)break
+    if([192,193,194].includes(marker)){
+     const h=jpeg[i+5]*256+jpeg[i+6],w=jpeg[i+7]*256+jpeg[i+8]
+     frame=length>=11&&w>0&&h>0&&w<=1920&&h<=1920
+     break
+    }
+    i+=length+2
+   }
+   if(!frame)return json({error:'image'},422)
+   attachments=[{filename:'screenshot.jpg',type:'image/jpeg',disposition:'attachment',content:jpeg.buffer}]
   }
   const sent=await env.SUPPORT_MAIL.send({
    from:'support@plykit.ashtrashastrartham.surf',to,

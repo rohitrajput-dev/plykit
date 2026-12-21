@@ -13,15 +13,16 @@ function defaults(){
  const code=getList().find(p=>p.iso===iso)?.code
  return [code||'eng']
 }
-export const pickerHTML=()=>`<div class="languages">
+export const pickerHTML=quality=>`<details class="languages"><summary>Advanced<span id="manual-status"></span></summary>
+${quality}
 <div class="lang-heading"><strong>OCR languages</strong><button type="button" class="secondary" id="auto-mode" aria-pressed="true">Auto-detect</button></div>
 <div id="manual-heading" class="lang-heading"><strong>Manual selection</strong><small id="pack-count"></small></div>
-<div class="selection-row"><div class="chosen"></div><button type="button" id="edit-langs" aria-controls="lang-panel" aria-expanded="false">${icon('Languages',17)} Advanced · choose languages</button></div>
+<div class="selection-row"><div class="chosen"></div><button type="button" id="edit-langs" aria-controls="lang-panel" aria-expanded="false">${icon('Languages',17)} Choose languages</button></div>
 <div id="lang-panel" hidden>
 <input type="search" id="lang-search" placeholder="Search languages or scripts" aria-label="Search languages or scripts" autocomplete="off">
 <div class="lang-options"></div>
 <div class="lang-foot"><span>Choose up to five. Put the main language first.</span><button type="button" id="lang-done">Done</button></div></div>
-<p id="pack-info"></p></div>`
+<p id="pack-info"></p></details>`
 export function setupPicker(el,onEdit){
  const q=s=>$(s,el),panel=q('#lang-panel'),button=q('#edit-langs'),search=q('#lang-search'),area=q('.lang-options')
  let chosen=defaults(),automatic=true
@@ -33,6 +34,7 @@ export function setupPicker(el,onEdit){
  }
  mode.onclick=()=>switchMode(!automatic)
  function draw(){
+   q('#manual-status').textContent=automatic?'':' · '+(chosen.length?chosen.map(k=>byCode[k].name).join(', '):'Choose a language')
    mode.setAttribute('aria-pressed',String(automatic))
    mode.textContent=automatic?'✓ Auto-detect':'Use auto-detect'
    q('#manual-heading').hidden=automatic
@@ -86,5 +88,5 @@ export function setupPicker(el,onEdit){
    onEdit()
  }
  draw()
- return {reset:()=>switchMode(true),codes:()=>automatic?['auto']:[...chosen],update:mode=>{el.hidden=mode==='native';panel.hidden=true;button.setAttribute('aria-expanded','false')},close:()=>{panel.hidden=true;button.setAttribute('aria-expanded','false')}}
+ return {reset:()=>{el.open=false;switchMode(true)},codes:()=>{if(!automatic&&!chosen.length&&!el.hidden){el.open=true;toggle(true)}return automatic?['auto']:[...chosen]},update:mode=>{el.hidden=mode==='native';panel.hidden=true;button.setAttribute('aria-expanded','false')},close:()=>{panel.hidden=true;button.setAttribute('aria-expanded','false')}}
 }

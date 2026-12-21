@@ -11,6 +11,7 @@ export const catalog=[
 ["zip","ZIP Compressor","Bundle files into a compressed ZIP archive.","FileArchive","orange",3,"pack folder"],
 ["image-pdf","Image to PDF","Turn one or more photos into a PDF.","FileImage","red",1,"jpg jpeg png webp"],
 ["pdf-jpg","PDF to JPG","Save PDF pages as high-resolution JPG images.","Images","blue",1,"jpeg convert"],
+["image-text","Image to Text","Read printed text in photos and screenshots with OCR.","ScanText","purple",5,"ocr extract mixed multilingual languages"],
 ["qr-reader","QR Code Reader","Read a QR code from a saved image.","ScanQrCode","green",5,"qr scanner decode link"],
 ["word-counter","Word Counter","Count words, characters, lines, and reading time.","WholeWord","green",7,"length text"],
 ["crop","Image Cropper","Select a rectangular area of a photo to keep.","Crop","purple",2,"trim image"],

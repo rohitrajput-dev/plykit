@@ -13,9 +13,9 @@ function rotate(data,w,h,turn){
   rotated[turn===2?data.length-1-i:turn===1?(w-1-x)*h+y:x*h+h-1-y]=data[i]
  return rotated
 }
-export async function detect(core,input,dpi){
+export async function detect(core,input,dpi,orientation){
  if(!detector){
-  const res=await fetch(new URL('osd.bin',self.location.href))
+  const res=await orientation
   if(!res.ok)throw Error()
   core.FS.writeFile('/osd.traineddata',gunzipSync(new Uint8Array(await res.arrayBuffer())))
   const d=new core.TessBaseAPI()

@@ -13,10 +13,13 @@
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
     "prettier": "3.10.3",
-    "qrcode": "1.5.4"
+    "qrcode": "1.5.4",
+    "tesseract.js-core": "6.1.2",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/hin": "1.0.0"
   },
   "devDependencies": {
-    "wrangler": "^4.34.0"
+    "wrangler": "4.176.1"
   },
   "name": "plykit-edge",
   "version": "1.0.0",

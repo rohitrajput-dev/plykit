@@ -3,12 +3,12 @@ import {MB} from './files'
 import {unitSets} from './logic'
 import {decode,imageProcess,imagePdfs,qr} from './media'
 import {withFallback} from '../client/backend.js'
-const imageIds=['qr-reader','image-converter','image-compressor','image-resizer','image-editor','palette','crop','image-pdf']
+const imageIds=['image-text','qr-reader','image-converter','image-compressor','image-resizer','image-editor','palette','crop','image-pdf']
 const archiveIds=['encoding','zip','unzip','gzip','gunzip','checksum']
 const pdfIds=['pdf-png','remove-pages','pdf-merger','pdf-splitter','pdf-pages','rotate-pdf','pdf-jpg','extract-text']
 const generator=['password','uuid']
 const inlineIds=['units','colors','timestamp','numbers']
-const actions={'pdf-png':'Convert to PNG',encoding:'Convert to UTF-8','qr-reader':'Read QR code','remove-pages':'Remove pages','clean-text':'Clean text',unicode:'Inspect text',compare:'Compare texts',
+const actions={'image-text':'Extract text','pdf-png':'Convert to PNG',encoding:'Convert to UTF-8','qr-reader':'Read QR code','remove-pages':'Remove pages','clean-text':'Clean text',unicode:'Inspect text',compare:'Compare texts',
 'image-converter':'Convert image','pdf-merger':'Merge PDFs','image-compressor':'Compress image','json-formatter':'Format JSON','qr-code':'Generate QR code','image-resizer':'Resize image','pdf-splitter':'Split PDF','case-converter':'Convert case',zip:'Create ZIP','image-pdf':'Create PDF','pdf-jpg':'Convert to JPG','word-counter':'Count words',crop:'Crop image','image-editor':'Apply edits',unzip:'Extract files','extract-text':'Extract text','csv-json':'Convert to JSON','json-csv':'Convert to CSV',html:'Format HTML',css:'Format CSS',js:'Format JavaScript',minify:'Minify JSON',base64:'Convert text',url:'Convert text',password:'Generate password',uuid:'Generate UUIDs',palette:'Extract colors',colors:'Convert color',email:'Extract emails',links:'Extract links',replace:'Replace all',lines:'Sort lines','pdf-pages':'Extract pages','rotate-pdf':'Rotate PDF',gzip:'Compress file',gunzip:'Extract file',checksum:'Calculate checksum',numbers:'Convert number',timestamp:'Convert time',units:'Convert value'}
 const samples={'clean-text':'   Good    morning!   \n\n  नमस्ते   दुनिया  ',unicode:'नमस्ते · مرحبًا · 世界 · 👩‍💻',compare:'Project notes\nReview on Tuesday\nSend update',
 'json-formatter':'{"project":"Plykit","tools":["Convert","Edit"],"free":true}',
@@ -26,7 +26,7 @@ const check=(name,label,yes=true)=>`<label class="tick"><input type="checkbox" n
 const range=(name,label,val,min=1,max=100)=>`<label class="range">${label} <output>${val}%</output><input type="range" name="${name}" min="${min}" max="${max}" value="${val}"></label>`
 const hint=text=>`<p class="hint">${text}</p>`
 const jpg={jpeg:"JPG",webp:"WebP"},formats={png:"PNG",...jpg},rotate={90:"90° clockwise",180:"180°",270:"90° counterclockwise"},bases={2:"Binary",8:"Octal",10:"Decimal",16:"Hexadecimal"}
-function settings(id){
+function settings(id,languages){
 const fmt=select('format','Output format',formats),pages=field('pages','Pages','All pages, e.g. 1, 3-5')
 switch(id){
 case 'image-converter':return select('format','Output format',{webp:'WebP',png:'PNG',jpeg:'JPG'})+range('quality','Quality',92)
@@ -44,6 +44,7 @@ auto:'UTF-8 or Unicode with BOM','utf-8':'UTF-8','utf-16le':'UTF-16 LE','utf-16b
 'gb18030':'Chinese · GB18030','big5':'Traditional Chinese · Big5','shift_jis':'Japanese · Shift JIS','euc-jp':'Japanese · EUC-JP','euc-kr':'Korean · EUC-KR'})+check('bom','Add UTF-8 byte order mark',false)+hint('For older text files, choose the original encoding and check the preview. A wrong choice can produce readable but incorrect characters.')
 case 'pdf-jpg':case 'pdf-png':return pages+select('scale','Resolution',{2:'144 DPI',3:'216 DPI',1:'72 DPI'})+hint('One '+(id==='pdf-png'?'PNG':'JPG')+' per page. Multiple images download together as a ZIP.')
 case 'extract-text':return pages
+case 'image-text':return languages.pickerHTML(select('detail','Scan quality',{fast:'Fast',detail:'Detailed · small print'}))+hint('Automatic script detection is on by default. Use Advanced to choose languages.')
 case 'remove-pages':return field('pages','Pages to remove','e.g. 1, 3-5')+hint('The remaining pages stay in their original order.')
 case 'clean-text':return check('trim','Trim each line')+check('spaces','Collapse spaces')+check('blank','Remove empty lines')
 case 'unicode':return hint('Each line shows the position, Unicode code point, character, and UTF-8 bytes.')
@@ -71,10 +72,10 @@ case 'timestamp':return select('mode','Input format',{s:'Unix seconds',ms:'Unix 
 default:return ''
 }}
 const txtExt={'json-formatter':'json',minify:'json','csv-json':'json','json-csv':'csv',js:'js',html:'html',css:'css'}
-export function workspace(t,root){
+export function workspace(t,root,languages){
 const id=t.id,isImage=imageIds.includes(id),isArchive=archiveIds.includes(id),pdf=pdfIds.includes(id),filesOnly=isImage||isArchive||pdf,multi=['zip','image-pdf','pdf-merger'].includes(id),textInput=!filesOnly&&!generator.includes(id)&&!inlineIds.includes(id)
 const limit=id==='encoding'?4:isImage?24:pdf?40:64,accept=isImage?'image/jpeg,image/png,image/webp':pdf?'.pdf,application/pdf':id==='unzip'?'.zip':id==='gunzip'?'.gz,.gzip':'',types=id==='encoding'?'Plain text':isImage?'JPG, PNG, WebP':pdf?'PDF':id==='unzip'?'ZIP':id==='gunzip'?'GZ':'Any file'
-const action=actions[id],options=settings(id)
+const action=actions[id],options=settings(id,languages)
 const q=s=>$(s,root)
 let loading=false,files=[],urls=[],dims=null,revision=0,abort=null,busy=false,previewUrl=null
 root.innerHTML=`<form id="toolform" novalidate>
@@ -97,7 +98,8 @@ for(const field of $$('textarea,input[type=text],input[type=search]',root)){
  field.setAttribute('autocapitalize','off')
  field.spellcheck=false
 }
-const pdfText=id==='extract-text'
+const pdfText=id==='extract-text'||id==='image-text'
+const picker=languages?.setupPicker(q('.languages'),()=>{if(!loading)revision++;clear()})
 let lastJob=null
 function clear(){
 shareFile=null
@@ -178,6 +180,12 @@ imageDims={w:img.width,h:img.height};img.close?.()}}
 if(rev!==revision)return
 if(isImage&&!multi){dims=imageDims;preview(next[0])}
 lastJob=null;files=next;fileList()
+ // Overlap module loading with choosing settings, after file validation.
+ if(files.length&&!navigator.connection?.saveData){
+  if(['extract-text','pdf-jpg','pdf-png'].includes(id))import('./readpdf').then(m=>m.warmPDF()).catch(()=>{})
+  if(id==='qr-reader')import('./qrread').catch(()=>{})
+  if(id==='image-text')import('./imageText').catch(()=>{})
+ }
 }catch(e){if(rev===revision){
  if(files.length&&e instanceof Issue)e.message+=' No files were added. Your previous selection is still shown.'
  warn(e)
@@ -243,7 +251,7 @@ cropRect()
 q('#reset').onclick=()=>{
 reset()
 if(busy){idle();return}
-files=[];dims=null;form.reset();if(id==='timestamp')setNow()
+files=[];dims=null;form.reset();picker?.reset();if(id==='timestamp')setNow()
 if(filesOnly){fileList();q('#preview').replaceChildren()}
 init()}
 let shareFile
@@ -313,6 +321,7 @@ if(filesOnly&&!files.length)fail('Choose '+(multi?'files':'a file')+' to get sta
 if(id==='pdf-merger'&&files.length<2)fail('Add at least two PDFs to merge. Arrange them in the order you want.')
 if(!form.checkValidity()){form.reportValidity();return}
 const o=opts(),input=o.input||'';delete o.input
+if(picker){picker.close();o.codes=picker.codes();if(!o.codes.length)fail('Choose a language or use automatic detection.')}
 if(id==='pdf-pages'&&!o.pages.trim())fail('Enter at least one page number, such as 1 or 2-4.')
 busy=true;q('fieldset').disabled=true;q('.primary').disabled=true;q('.primary').textContent='Processing…';q('#reset').textContent='Cancel'
 let result
@@ -321,7 +330,8 @@ if(pdfText){
  const key=JSON.stringify(o),file=files[0]
  if(lastJob?.file===file&&lastJob.key===key)result=lastJob.result
  else{
-   result=await (await import('./readpdf')).readPDF(id,file,o,signal,status)
+   if(picker)result=await (await import('./imageText')).imageText(file,o,signal,status)
+   else result=await (await import('./readpdf')).readPDF(id,file,o,signal,status)
    if(rev===revision&&!result.temporary)lastJob={key,file,result}
  }
 }
@@ -331,7 +341,7 @@ else if(id==='qr-code'||id==='pdf-merger'){
  get('edge').checked=false
  result=o.edge?await withFallback(id==='qr-code'?'qr':'pdfMerge',files,input,o,signal,local):await local()
 }
-else if(id==='image-pdf')result=await worker('pdf',await imagePdfs(files),input,o,signal)
+else if(id==='image-pdf')result=await worker('pdf',await imagePdfs(files,signal),input,o,signal)
 else if(isImage)result=await imageProcess(id,files[0],o)
 else if(id==='pdf-jpg'||id==='pdf-png')result=await (await import('./readpdf')).readPDF(id,files[0],o,signal,message=>{if(rev===revision)q('.primary').textContent=message})
 else result=await worker(pdf?'pdf':isArchive?'archive':'text',files,input,o,signal)

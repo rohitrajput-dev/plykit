@@ -1,3 +1,5 @@
+import {faq} from './faq.js'
+import {heroSnow,snowButton,paintSnow,toggleSnow} from './snow.js'
 import {metadata,pathFor} from './search.js'
 import {catalog,lookup,categories} from './catalog'
 import {$,$$,escape,icon,badge,get,set,toast,act} from './ui'
@@ -20,23 +22,23 @@ const nav=()=>`<header><div class="wrap nav">${brand}
 <div class="actions"><a href="#favorites" aria-label="Favorites" class="${scope==='favorites'?'current':''}">${icon('Heart',19)}<span>Favorites</span></a>
 <a href="#recent" aria-label="Recent" class="${scope==='recent'?'current':''}">${icon('History',20)}<span>Recent</span></a><i></i><span id="switch"></span></div>
 </div></header>`
-function theme(){document.documentElement.dataset.theme=mode;$('#switch').innerHTML=act('theme',mode==='dark'?'Sun':'Moon',mode==='dark'?'Use light mode':'Use dark mode','theme')}
-const footer=`<footer><div class="wrap">${brand}<button data-do="support" aria-haspopup="dialog">Support</button><button data-do="privacy">Privacy</button><button data-do="help">Help &amp; shortcuts</button><a href="/licenses.txt" target="_blank" rel="noopener">Licenses</a></div></footer><dialog id="info"><div class="info-wrap">${act('close','X','Close','close')}<article></article></div></dialog>`
+function theme(){paintSnow();document.documentElement.dataset.theme=mode;$('#switch').innerHTML=act('theme',mode==='dark'?'Sun':'Moon',mode==='dark'?'Use light mode':'Use dark mode','theme')}
+const footer=`<footer><div class="wrap">${brand}${snowButton}<button data-do="faq" aria-haspopup="dialog">FAQs</button><button data-do="support" aria-haspopup="dialog">Support</button><button data-do="privacy">Privacy</button><button data-do="help">Help &amp; shortcuts</button><a href="/licenses.txt" target="_blank" rel="noopener">Licenses</a></div></footer><dialog id="info"><div class="info-wrap">${act('close','X','Close','close')}<article></article></div></dialog>`
 function showInfo(help){
-$('article').innerHTML=help?`<h2>Help &amp; shortcuts</h2><p>Choose a tool from Home, or press <kbd>/</kbd> or <kbd>Ctrl K</kbd> to search. On Mac, use <kbd>⌘ K</kbd>. Press <kbd>Enter</kbd> to open the first result. Press <kbd>Esc</kbd> to clear your search.</p><p>Use the heart on any tool to save it in Favorites. Recent shows the last 12 tools you opened on this device.</p><h3>Having trouble?</h3><p>Check the allowed formats and size limit shown beside the input. If a file won't open, export a new, unlocked copy in the original app and try again. Keep the tool open until you download your result.</p><p>On a phone or tablet, tap Download. If Share appears, you can also use the device’s save options. In an in-app browser with restricted downloads, open the site in your regular browser.</p><h3>Text files</h3><p>For plain text that looks garbled, use Text Encoding Converter and select its original encoding.</p>`:`<h2>Privacy on Plykit</h2><p>Support messages, their topic and optional screenshots and reply addresses are emailed to Plykit through Cloudflare and kept in the support inbox. No email address is required. Tool processing is local by default. Only when you check the server option for a QR code or PDF merge will that input be sent to this site’s Cloudflare Worker. The Worker processes it in memory without storing the result. A failed request may still reach the server before local fallback. The host may record ordinary requests. PDF text extraction runs on your device.</p><p>This browser stores your favorite and recent tool names, theme, sort order and view. You can erase them below. Tool inputs and outputs are temporary and cleared when you leave the tool.</p><button class="secondary" data-do="forget">Clear local preferences</button>`
+$('article').innerHTML=help?`<h2>Help &amp; shortcuts</h2><p>Choose a tool from Home, or press <kbd>/</kbd> or <kbd>Ctrl K</kbd> to search. On Mac, use <kbd>⌘ K</kbd>. Press <kbd>Enter</kbd> to open the first result. Press <kbd>Esc</kbd> to clear your search.</p><p>Use the heart on any tool to save it in Favorites. Recent shows the last 12 tools you opened on this device.</p><h3>Having trouble?</h3><p>Check the allowed formats and size limit shown beside the input. If a file won't open, export a new, unlocked copy in the original app and try again. Keep the tool open until you download your result.</p><p>On a phone or tablet, tap Download. If Share appears, you can also use the device’s save options. In an in-app browser with restricted downloads, open the site in your regular browser.</p><h3>Text files</h3><p>For plain text that looks garbled, use Text Encoding Converter and select its original encoding.</p>`:`<h2>Privacy on Plykit</h2><p>Support messages, their topic and optional screenshots and reply addresses are emailed to Plykit through Cloudflare and kept in the support inbox. No email address is required. Tool processing is local by default. Only when you check the server option for a QR code or PDF merge will that input be sent to this site’s Cloudflare Worker. The Worker processes it in memory without storing the result. A failed request may still reach the server before local fallback. The host may record ordinary requests. PDF text extraction and image recognition run on your device. Image to Text may download extra language models from jsDelivr or GitHub. These services see your IP address and the requested model.</p><p>This browser stores your favorite and recent tool names, theme, snowfall setting, sort order, view and manual language preferences. You can erase them below. Tool inputs and outputs are temporary and cleared when you leave the tool.</p><button class="secondary" data-do="forget">Clear local preferences</button>`
 $('#info').showModal()
 }
 const search=()=>`<div class="search">${icon('Search',23)}<input type="search" id="search" autocomplete="off" aria-label="Search tools" placeholder="Search for a tool..." value="${escape(query)}"><kbd>${/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd>${act('clear','X','Clear search','clear')}</div>`
 function home(){
-return `<main class="wrap home">${scope==='home'?`<div class="hero"><div class="hero-copy"><h1>Your everyday <em>toolkit.</em></h1>
-<p>Convert, edit, compress, and more. Local processing by default.</p>${search()}
+return `<main class="wrap home">${scope==='home'?`<div class="hero">${heroSnow}<div class="hero-copy"><h1>Your everyday <em>toolkit.</em></h1>
+<p>Convert files, edit images and extract text in your browser.</p>${search()}
 <div class="details"><span>${icon('ShieldCheck',18)}Local by default</span><b></b><span>${icon('Zap',17)}Free to use</span><b></b><span>${icon('UserRoundCheck',18)}No sign-up</span></div></div>
 <div class="art"><picture><source type="image/avif" srcset="${variants('avif')}" sizes="${sizes}"><img src="/assets/hero-540.webp" srcset="${variants('webp')}" sizes="${sizes}" width="810" height="540" alt="" fetchpriority="high"></picture></div></div>`:
 `<div class="sub"><h1>${scope==='favorites'?'Favorites':'Recently used'}</h1>${search()}</div>`}
 <div class="catalog" id="catalog"><div class="filterbar" ${scope==='home'?'':'hidden'}>${cats.map(c=>categoryBtn(c)).join('')}</div>
 <div class="toolsHead"><div class="count" aria-live="polite"></div><div class="sorts">${scope==='recent'?`<button data-do="clear-recent" class="reset">Clear history</button>`:`<div class="sort">${icon('ArrowDownWideNarrow',18)}<select aria-label="Sort tools" id="sort"><option value="popular">Popular</option><option value="az">A to Z</option><option value="za">Z to A</option></select>${icon('ChevronDown',16)}</div>`}
 <div class="views">${act('grid','LayoutGrid','Grid view')}${act('list','List','List view')}</div></div></div>
-<section class="cards" aria-label="Tools"></section></div></main>`
+<section class="cards" aria-label="Tools"></section></div>${scope==='home'?faq:''}</main>`
 }
 function matches(){
 let words=query.toLowerCase().trim().split(/[\s,–.-]+/).filter(Boolean)
@@ -89,11 +91,11 @@ recent=[t.id,...recent.filter(id=>id!==t.id)].slice(0,12);set("recent",recent)
 const stage=$('#stage')
 stage.setAttribute('role','status')
 stage.textContent='Loading tool…'
-import('./tools').then(({workspace})=>{
+Promise.all([import('./tools'),t.id==='image-text'?import('./languages'):null]).then(([{workspace},languages])=>{
  if(!stage.isConnected)return
  stage.removeAttribute('role')
  stage.textContent=''
- cleanup=workspace(t,stage)
+ cleanup=workspace(t,stage,languages)
 }).catch(()=>{
  if(stage.isConnected)stage.innerHTML='Could not load this tool. Check your connection and <a href="'+pathFor(t)+'">reload this page</a>.'
 })
@@ -134,13 +136,15 @@ if(action==='clear'){$('#search').value=query='';render();$('#search').focus()}
 if(action==='grid'||action==='list'){view=action;set('view',view);render()}
 if(action==='clear-recent'){recent=[];set('recent',recent);render()}
 if(action==='browse')goHome()
+if(action==='faq'){$('article').innerHTML=faq;$('#info').showModal();$('#info').scrollTop=0}
+if(action==='snow')toggleSnow()
 if(action==='support')openSupport()
 if(action==='privacy'||action==='help')showInfo(action==='help')
 if(action==='close')$('#info').close()
 if(action==='forget'){
 favorites=[];recent=[];view='grid';sort='popular';mode='light'
-for(let k of ['favorites','recent','view','sort','theme','languages'])try{localStorage.removeItem('plykit.'+k)}catch{}
-$('#info').close();theme();if(scope!=='tool')render();else $('.heart').outerHTML=heart(lookup(location.pathname.split('/')[2]))
+for(let k of ['favorites','recent','view','sort','theme','languages','snow'])try{localStorage.removeItem('plykit.'+k)}catch{}
+$('#info').close();paintSnow(true);theme();if(scope!=='tool')render();else $('.heart').outerHTML=heart(lookup(location.pathname.split('/')[2]))
 window.caches?.delete('plykit-languages-4.1.0').catch(()=>{});toast('Local preferences cleared')
 }
 })

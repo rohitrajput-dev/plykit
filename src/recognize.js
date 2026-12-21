@@ -1,6 +1,7 @@
 import {gunzipSync} from 'fflate'
 import packs from './packs.json'
 import {detect} from './detect.js'
+let firstModels,orientation
 let auto=false,active='',api,core,starting,loadProblem=''
 async function bytes(response,pack){
  if(!response?.ok)throw Error('Download failed')
@@ -41,8 +42,17 @@ async function initialize(codes){
  if(!auto&&(!codes.length||codes.length>5||!codes.every(k=>Object.hasOwn(packs,k))))throw Error()
  if(typeof WebAssembly==='undefined')throw Error()
  const simd=WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))
- importScripts(auto?(simd?'ocr-auto.js':'ocr-auto-basic.js'):simd?'ocr-core.js':'ocr-basic.js')
+ // Start required data transfers alongside WASM compilation.
+ const required=auto?['eng']:codes
+ firstModels=new Map(required.map(code=>[code,load(code).catch(()=>null)]))
+ if(auto)orientation=fetch(new URL('osd.bin',self.location.href)).catch(()=>null)
+ const variant=simd?'ocr-auto':'ocr-auto-basic'
+ const binary=fetch(new URL(variant+'.wasm',self.location.href)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)
+ importScripts(variant+'.js')
+ const buffer=await binary
+ if(!buffer)throw Error('Engine unavailable')
  const engine=await self.TesseractCore({
+  wasmBinary:new Uint8Array(buffer),
   TesseractProgress(percent){self.postMessage({progress:Math.min(1,Math.max(0,(percent-30)/70))})},
   printErr:()=>{}
  })
@@ -51,7 +61,13 @@ async function initialize(codes){
 }
 async function select(codes){
  if(active===codes.join('+'))return
- const models=await Promise.all(codes.map(load))
+ const models=await Promise.all(codes.map(async code=>{
+   if(!firstModels.has(code))return load(code)
+   const model=await firstModels.get(code)
+   if(!model)throw Error('Missing language data')
+   return model
+ }))
+ firstModels.clear()
  if(api){api.End();core.destroy(api);api=null;active=''}
  const names=codes.map(k=>k.replace('/','_'))
  models.forEach((m,i)=>core.FS.writeFile('/'+names[i]+'.traineddata',m))
@@ -69,7 +85,7 @@ try{
  let input=new Uint8Array(pixels)
  if(auto){
   self.postMessage({detecting:true})
-  try{info=await detect(core,input,dpi);input=info.input}
+  try{info=await detect(core,input,dpi,orientation);input=info.input}
   catch{info={codes:['hin','eng'],uncertain:true}}
   try{await select(info.codes)}catch(e){
    if(!loadProblem)throw e

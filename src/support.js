@@ -1,3 +1,4 @@
+import {icon} from './ui.js'
 import {lookup} from './catalog.js'
 
 async function prepare(file){
@@ -39,28 +40,44 @@ export function openSupport(){
  <section hidden id="shot-preview"><img alt="Screenshot to be sent"><button type="button" class="secondary">Remove screenshot</button></section>
  <small id="support-tip">Plykit receives your message, topic and any email or screenshot you include. Hide sensitive details before sending.</small>
  <p role="status" aria-live="polite"></p>
- <div><button class="primary" type="submit">Send message</button><small>0 / 2000</small></div>
+ <div><button class="primary" type="submit">${icon("Send",17)} Send message</button><small>0 / 2000</small></div>
  </form>`
  const email=article.querySelector('#support-email')
  const form=article.firstElementChild, note=form.querySelector('textarea'),send=form.querySelector('[type=submit]'),status=form.querySelector('[role=status]')
  article.querySelector('#support-tag').textContent=tool?.name||'General'
  const shot=form.querySelector('#support-shot'),preview=form.querySelector('#shot-preview'),remove=preview.querySelector('button'),image=preview.querySelector('img')
- let screenshot
+ let screenshot,preparing=false,submitting=false
  function clearShot(){
   screenshot=undefined;shot.value='';image.removeAttribute('src');preview.hidden=true
  }
  remove.onclick=()=>{clearShot();status.textContent='';shot.focus()}
  shot.onchange=async()=>{
+  if(preparing||submitting)return
   const file=shot.files[0]
   clearShot()
   if(!file)return
-  shot.disabled=send.disabled=true;status.textContent='Preparing screenshot…'
+  preparing=shot.disabled=send.disabled=true
+  preview.setAttribute('aria-busy','true')
+  status.textContent='Preparing screenshot…'
   try{
    const url=await prepare(file)
    if(!box.open||!form.isConnected)return
-   screenshot=url.split(',')[1];image.src=url;preview.hidden=false;status.textContent=''
-  }catch{status.textContent='Screenshot not attached. Choose a readable PNG, JPEG or WebP under the limits, or send without it.'}
-  finally{shot.disabled=send.disabled=false}
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>finish(false),15000)
+    function finish(ok){
+     clearTimeout(timer);image.onload=image.onerror=null
+     if(ok)resolve();else reject(Error('Preview failed'))
+    }
+    image.onload=()=>finish(image.naturalWidth>0)
+    image.onerror=()=>finish(false)
+    image.src=url
+   })
+   if(image.decode)await image.decode()
+   if(!box.open||!form.isConnected)return
+   screenshot=url.split(',')[1];preview.hidden=false
+   status.textContent='Screenshot ready · '+Math.ceil(screenshot.length*0.75/1024)+' KB'
+  }catch{clearShot();status.textContent='Screenshot not attached. Choose a readable PNG, JPEG or WebP under the limits, or send without it.'}
+  finally{preparing=false;preview.removeAttribute('aria-busy');shot.disabled=send.disabled=submitting}
  }
  box.addEventListener('close',clearShot,{once:true})
  box.setAttribute('aria-labelledby','support-title')
@@ -68,24 +85,34 @@ export function openSupport(){
  note.oninput=()=>{form.querySelector('div small').textContent=note.value.length+' / 2000'}
  form.onsubmit=async event=>{
   event.preventDefault()
-  if(send.disabled)return
+  if(preparing||submitting||send.disabled)return
   const message=note.value.trim()
   if(!message){status.textContent='Enter a message first.';note.focus();return}
-  shot.disabled=remove.disabled=send.disabled=email.readOnly=note.readOnly=true
-  send.textContent='Sending…';status.textContent=''
+  submitting=shot.disabled=remove.disabled=send.disabled=email.readOnly=note.readOnly=true
+  send.innerHTML=icon('LoaderCircle',18)+' Sending…';send.classList.add('sending');status.textContent=''
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000)
   try{
    const r=await fetch('/api/support',{method:'POST',headers:{'Content-Type':'application/json','X-Plykit-Action':'support'},body:JSON.stringify({message,email:email.value.trim(),tool:tool?.id,screenshot}),signal:controller.signal,redirect:'error',credentials:'omit'})
    if(r.status===202&&(await r.json()).ok===true){
-    clearShot();email.value=note.value='';note.oninput();status.textContent='Thanks! Your message was accepted for delivery.'
-    send.textContent='Sent';return
+    const canReply=!!email.value.trim()
+    clearShot();email.value=note.value=''
+    if(!form.isConnected||!box.open)return
+    article.innerHTML=`<section class="support-success">
+     <span class="support-check" aria-hidden="true">${icon("Check",36)}</span>
+     <h2 id="support-title" tabindex="-1" aria-describedby="support-confirm">Thank you!</h2>
+     <p id="support-confirm" role="status">Your message was sent to Plykit support.${canReply?' We’ll use your email if we need to follow up.':''}</p>
+     <button class="primary" type="button" data-do="close">Done</button>
+    </section>`
+    box.scrollTop=0
+    article.querySelector('h2').focus({preventScroll:true})
+    return
    }
    if(r.status===413||r.status===422)status.textContent='Please remove the screenshot or choose a smaller image.'
    else if(r.status===400&&email.value){status.textContent='Check your email address or leave it blank.'}
    else status.textContent=r.status===429?'Too many messages. Please wait a minute.':'Support is unavailable. Please try again later.'
   }catch{status.textContent='Delivery could not be confirmed. Check your connection.'}
   finally{clearTimeout(timer)}
-  shot.disabled=remove.disabled=send.disabled=email.readOnly=note.readOnly=false;send.textContent='Try again'
+  submitting=shot.disabled=remove.disabled=send.disabled=email.readOnly=note.readOnly=false;send.classList.remove('sending');send.innerHTML=icon('RotateCw',17)+' Try again'
  }
  box.showModal()
  note.focus()

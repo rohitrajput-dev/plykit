@@ -1,0 +1,9 @@
+const answers=[
+ ['Do my files leave this device?', 'Tools run locally by default. PDF Merger and QR Code Generator send data to Plykit only when you choose server processing. Sending a support message shares the information you include.'],
+ ['How do I read a photo with mixed languages?', 'Open Image to Text and start with automatic detection. For short passages or a missed script, open Advanced and select up to five languages. Crop away distracting backgrounds and check names, numbers and punctuation against the original.'],
+ ['Why did my PDF return little or no text?', 'PDF Text Extractor reads text stored in a PDF. Scans often contain only pictures. Convert the pages to PNG, then open each image in Image to Text. A PDF with incorrect character mappings can also give garbled results.'],
+ ['Why is the first extraction slower?', 'Image to Text downloads Tesseract and the recognition data it needs. Your browser can reuse cached files. Large images take more processing time, so crop to the text you need. Extra language packs may require an internet connection.'],
+ ['Can I use Plykit on a phone?', 'Yes. Open a tool in your browser, choose a file and tap Download after processing. If the result opens in a new tab, use the browser’s Share or Save option. For large jobs, try fewer pages or smaller files.'],
+ ['What should I include in a support request?', 'Open Support from the tool where you had trouble. Its name is added automatically. Describe the steps and any error message. You can add an email for a reply and a screenshot with private details hidden. Wait for the preview before sending.']
+]
+export const faq='<section class="faq" aria-label="Frequently asked questions"><h2>Frequently asked questions</h2><div>'+answers.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</div></section>'
