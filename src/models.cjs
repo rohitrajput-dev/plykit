@@ -25,5 +25,6 @@ async function main(){
  const codes=list==='all'?Object.keys(packs):list.split(',').map(x=>x.trim()).filter(Boolean)
  while(codes.length)await Promise.all(codes.splice(0,4).map(load))
  require('./build.cjs')
+ await import('./seo.mjs')
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1})

@@ -1,8 +1,9 @@
+import {metadata,pathFor} from './search.js'
 import {catalog,lookup,categories} from './catalog'
 import {$,$$,escape,icon,badge,get,set,toast,act} from './ui'
 import {workspace} from './tools'
 const page=$('#app')
-const brand=`<a class="brand" href="#home" aria-label="Plykit home"><img src="./assets/logo.svg" width="38" height="40" alt="">Plykit</a>`
+const brand=`<a class="brand" href="#home" aria-label="Plykit home"><img src="/assets/logo.svg" width="38" height="40" alt="">Plykit</a>`
 const title="Plykit — Your everyday toolkit", cats=Object.keys(categories)
 let mode=get("theme","light")==='dark'?'dark':'light', view=get("view","grid")==='list'?'list':'grid', sort=get("sort","popular")
 if(!['popular','az','za'].includes(sort))sort='popular'
@@ -19,7 +20,7 @@ const nav=()=>`<header><div class="wrap nav">${brand}
 <a href="#recent" aria-label="Recent" class="${scope==='recent'?'current':''}">${icon('History',20)}<span>Recent</span></a><i></i><span id="switch"></span></div>
 </div></header>`
 function theme(){document.documentElement.dataset.theme=mode;$('#switch').innerHTML=act('theme',mode==='dark'?'Sun':'Moon',mode==='dark'?'Use light mode':'Use dark mode','theme')}
-const footer=`<footer><div class="wrap">${brand}<button data-do="privacy">Privacy</button><button data-do="help">Help &amp; shortcuts</button><a href="./licenses.txt" target="_blank" rel="noopener">Licenses</a></div></footer><dialog id="info"><div class="info-wrap">${act('close','X','Close','close')}<article></article></div></dialog>`
+const footer=`<footer><div class="wrap">${brand}<button data-do="privacy">Privacy</button><button data-do="help">Help &amp; shortcuts</button><a href="/licenses.txt" target="_blank" rel="noopener">Licenses</a></div></footer><dialog id="info"><div class="info-wrap">${act('close','X','Close','close')}<article></article></div></dialog>`
 function showInfo(help){
 $('article').innerHTML=help?`<h2>Help &amp; shortcuts</h2><p>Choose a tool from Home, or press <kbd>/</kbd> or <kbd>Ctrl K</kbd> to search. On Mac, use <kbd>⌘ K</kbd>. Press <kbd>Enter</kbd> to open the first result. Press <kbd>Esc</kbd> to clear your search.</p><p>Use the heart on any tool to save it in Favorites. Recent shows the last 12 tools you opened on this device.</p><h3>Having trouble?</h3><p>Check the allowed formats and size limit shown beside the input. If a file won't open, export a new, unlocked copy in the original app and try again. Keep the tool open until you download your result.</p><p>On a phone or tablet, tap Download. If Share appears, you can also use the device’s save options. In an in-app browser with restricted downloads, open the site in your regular browser.</p><h3>Multilingual documents</h3><p>For selectable PDFs, Embedded only is fastest. For scans, choose the languages on the page in PDF Text Extractor or Image to Text. If an exact language is missing, try a shared script. Check spelling and numbers after OCR. For plain text that looks garbled, use Text Encoding Converter and select its original encoding.</p>`:`<h2>Privacy on Plykit</h2><p>Processing is local by default. Only when you check the server option for a QR code or PDF merge will that input be sent to this site’s Cloudflare Worker. The Worker processes it in memory without storing the result. A failed request may still reach the server before local fallback. The host may record ordinary requests. Some OCR packs download from jsDelivr or GitHub. These services can see which pack your browser requests and your IP address. OCR documents and extracted text stay here.</p><p>This browser stores your favorite and recent tool names, theme, sort order, view, and OCR language choices. It can also cache public language packs. You can erase them below. Tool inputs and outputs are temporary and cleared when you leave the tool.</p><button class="secondary" data-do="forget">Clear local preferences</button>`
 $('#info').showModal()
@@ -29,7 +30,7 @@ function home(){
 return `<main class="wrap home">${scope==='home'?`<div class="hero"><div class="hero-copy"><h1>Your everyday <em>toolkit.</em></h1>
 <p>Convert, edit, compress, and more. Local processing by default.</p>${search()}
 <div class="details"><span>${icon('ShieldCheck',18)}Local by default</span><b></b><span>${icon('Zap',17)}Free to use</span><b></b><span>${icon('UserRoundCheck',18)}No sign-up</span></div></div>
-<div class="art"><img src="assets/kit.webp" width="960" height="640" alt="" fetchpriority="high"></div></div>`:
+<div class="art"><img src="/assets/kit.webp" width="960" height="640" alt="" fetchpriority="high"></div></div>`:
 `<div class="sub"><h1>${scope==='favorites'?'Favorites':'Recently used'}</h1>${search()}</div>`}
 <div class="catalog" id="catalog"><div class="filterbar" ${scope==='home'?'':'hidden'}>${cats.map(c=>categoryBtn(c)).join('')}</div>
 <div class="toolsHead"><div class="count" aria-live="polite"></div><div class="sorts">${scope==='recent'?`<button data-do="clear-recent" class="reset">Clear history</button>`:`<div class="sort">${icon('ArrowDownWideNarrow',18)}<select aria-label="Sort tools" id="sort"><option value="popular">Popular</option><option value="az">A to Z</option><option value="za">Z to A</option></select>${icon('ChevronDown',16)}</div>`}
@@ -53,7 +54,7 @@ if($('.reset'))$('.reset').disabled=!recent.length
 $('.count').innerHTML=`<h2>${query.trim()?'Search results':scope==='home'?(category==='All'?'All tools':category):scope==='recent'?'Recent tools':'Saved tools'}</h2><span>${result.length}</span>`
 let grid=$('.cards')
 grid.className='cards '+view
-grid.innerHTML=result.map(t=>`<div class="card"><a href="#tool/${t.id}">${badge(t)}<div><h3>${t.name}</h3><p>${t.desc}</p></div></a>${heart(t)}</div>`).join('')
+grid.innerHTML=result.map(t=>`<div class="card"><a href="/tools/${t.id}/">${badge(t)}<div><h3>${t.name}</h3><p>${t.desc}</p></div></a>${heart(t)}</div>`).join('')
 if(!result.length){
 let empty=scope==='favorites'&&!favorites.length||scope==='recent'&&!recent.length
 grid.innerHTML=`<div class="empty">${icon(empty?scope==='favorites'?'Heart':'History':'SearchX',36)}<h3>${empty?scope==='favorites'?'No favorites yet':'No recent tools':'No matching tools'}</h3><p>${empty?scope==='favorites'?'Use the heart on a tool to pin it here.':'Your last 12 tools will appear here.':'Try a different word or browse the full toolkit.'}</p><button data-do="browse" class="secondary">Browse all tools</button></div>`
@@ -62,15 +63,22 @@ grid.innerHTML=`<div class="empty">${icon(empty?scope==='favorites'?'Heart':'His
 function goHome(){if(location.hash==='#home'||!location.hash)route();else location.hash='#home'}
 function closeMenu(){$('#catpop').hidden=true;$('#menu').setAttribute("aria-expanded","false")}
 function route(restore=false){
-const hash=location.hash.slice(1),t=hash.startsWith('tool/')?lookup(hash.slice(5)):null
-cleanup();cleanup=()=>{}
+const hash=location.hash.slice(1)
+const t=hash.startsWith('tool/')?lookup(hash.slice(5)):['home','favorites','recent'].includes(hash)?null:lookup(location.pathname.split('/')[2])
+if(t&&hash.startsWith('tool/')||!t&&location.pathname!=='/')history.replaceState(null,'',pathFor(t)+(t?'':location.hash))
+const m=metadata(t)
+document.querySelector('link[rel=canonical]').href=m.url
+document.querySelector('script[type="application/ld+json"]').textContent=m.json
+for(const k of ['title','url','description'])document.querySelector('meta[property="og:'+k+'"]').content=m[k]
+document.querySelector('meta[name=description]').content=m.description
+lastURL=location.href;cleanup();cleanup=()=>{}
 if(scope!=='tool'&&t)lastY=scrollY
 const pageName=['favorites','recent'].includes(hash)?hash:'home'
 const returning=restore&&scope==='tool'&&pageName===prev
 if(!t&&!returning){query='';category='All'}
 if(t&&scope!=='tool')prev=scope
 scope=t?'tool':pageName
-document.title=t?t.name+' · Plykit':scope==='home'?title:(scope==='recent'?'Recent':'Favorites')+' · Plykit'
+document.title=t||scope==='home'?m.title:(scope==='recent'?'Recent':'Favorites')+' · Plykit'
 page.innerHTML=nav()+(t?`<main class="wrap workspace"><a class="back" href="#${prev||'home'}">${icon("ChevronLeft",18)} ${prev==='recent'?'Recent':prev==='favorites'?'Favorites':'All tools'}</a>
 <div class="tool-heading">${badge(t)}<div><h1>${t.name}</h1><p>${t.desc}</p></div>${heart(t)}</div><div id="stage"></div>
 <p class="safe">${icon('ShieldCheck',18)}Processing stays on your device unless you choose a server option.</p></main>`:home())+footer
@@ -91,10 +99,13 @@ let btn=e.target.closest?.('a,button')
 if(!e.target.closest?.('.category-menu'))closeMenu()
 if(e.target===$('#info'))$('#info').close()
 if(!btn)return
+if(btn.matches('.card a')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+ e.preventDefault();history.pushState(null,'',btn.href);route();return
+}
 let {star,cat,do:action}=btn.dataset
 if(btn.id==='menu'){$('#catpop').hidden=!$('#catpop').hidden;btn.setAttribute('aria-expanded',!$('#catpop').hidden);return}
 if(cat){
-if(scope!=='home'){history.pushState(null,'','#home');route()}
+if(scope!=='home'){history.pushState(null,'','/#home');route()}
 category=cat;query=$('#search').value='';render();closeMenu()
 if(btn.hasAttribute('data-menu-item'))$('#catalog').scrollIntoView({block:"start"})
 return
@@ -117,7 +128,7 @@ if(action==='close')$('#info').close()
 if(action==='forget'){
 favorites=[];recent=[];view='grid';sort='popular';mode='light'
 for(let k of ['favorites','recent','view','sort','theme','languages'])try{localStorage.removeItem('plykit.'+k)}catch{}
-$('#info').close();theme();if(scope!=='tool')render();else $('.heart').outerHTML=heart(lookup(location.hash.slice(6)))
+$('#info').close();theme();if(scope!=='tool')render();else $('.heart').outerHTML=heart(lookup(location.pathname.split('/')[2]))
 window.caches?.delete('plykit-languages-4.1.0').catch(()=>{});toast('Local preferences cleared')
 }
 })
@@ -128,6 +139,9 @@ if($('dialog[open]')||!$('#search')||e.target.closest?.('input,select,textarea')
 if(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();$('#search').focus();$('#search').select()}
 })
 history.scrollRestoration="manual"
-window.addEventListener('hashchange',()=>route(true))
+let lastURL=''
+function restoreRoute(){if(location.href!==lastURL)route(true)}
+window.addEventListener('popstate',restoreRoute)
+window.addEventListener('hashchange',restoreRoute)
 route()
 
