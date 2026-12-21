@@ -33,8 +33,6 @@ export default {
           return await handleQr(request, url);
         case "/api/pdf/merge":
           return await handlePdfMerge(request);
-        case "/api/ocr":
-          return await handleOcr(request, env);
         default:
           return json({ error: "not_found" }, 404);
       }
@@ -56,9 +54,6 @@ function handleHealth(request, env) {
     features: {
       qr: true,
       pdfMerge: true,
-      // OCR is deliberately not a backend feature. Tesseract.js runs in the
-      // browser; this endpoint exists only to answer the capability probe.
-      ocr: false,
     },
     limits: LIMITS,
   });
@@ -135,19 +130,3 @@ async function handlePdfMerge(request) {
   });
 }
 
-/* --------------------------------------------------------------------- ocr */
-
-/**
- * OCR is NOT a backend feature.
- *
- * Tesseract.js needs Web Worker threading, which the Workers runtime does not
- * provide, and OCR is seconds of CPU against a 10 ms budget. The endpoint is
- * kept so the client capability probe has a stable answer, and it always
- * returns 503 so `withFallback()` routes to local processing.
- *
- * No Workers AI binding is configured. Nothing here can call a model.
- */
-async function handleOcr(request) {
-  if (request.method !== "POST") return methodNotAllowed("POST");
-  return unavailable("ocr", "client_side_only");
-}

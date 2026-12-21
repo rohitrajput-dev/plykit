@@ -95,27 +95,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}#drop{display:flex;align-items:
 #stage .commands .primary{min-height:46px;height:auto;padding-block:10px;overflow-wrap:anywhere}
 @media(max-width:510px){#stage .settings-extract-text label{flex-basis:100%}}
 
-.settings .languages,.settings .compare-second{flex:1 0 100%;max-width:100%;min-width:0}.compare-second textarea{margin-top:8px}
-.lang-heading,.selection-row,.chosen,.chosen button,.languages #edit-langs,.lang-options button,.lang-foot{display:flex;align-items:center;gap:9px}
-.lang-heading,.lang-options button,.lang-foot{justify-content:space-between}
-.lang-heading strong{font-size:.96rem;font-weight:630;color:var(--nav)}
-.lang-heading small,.lang-options small,.lang-foot,#pack-info{font-size:.88rem;color:var(--sub)}
-.selection-row,.chosen{flex-wrap:wrap}.selection-row{margin-top:9px;gap:8px}.chosen:empty{display:none}
-.chosen button,#edit-langs{color:var(--accent);font-size:.93rem;font-weight:600;min-height:37px;line-height:1.3;padding:6px 13px;border-radius:12px;background:var(--tint)}
-#edit-langs{background:var(--card);border:1px solid var(--line)}
-#edit-langs:hover,.chosen button:hover{background:var(--muted)}
-#pack-info{margin-top:10px}
-#lang-panel{margin-top:12px;border-radius:14px;border:1px solid var(--line);padding:13px}
-#stage #lang-panel input{margin-top:0}
-.lang-options{max-height:240px;overflow-y:auto;margin-top:8px;overscroll-behavior:contain}
-.lang-options button{width:100%;border-radius:8px;padding:8px 12px;text-align:left;font-size:.96rem;font-weight:520}
-.lang-options button:focus-visible{outline-offset:-3px}
-.lang-options button bdi{font:400 .92rem/1.6 PlykitText,system-ui,sans-serif;margin-left:6px;color:var(--sub)}
-.lang-options button:hover{background:var(--muted)}.lang-options button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
-.lang-group{padding:8px 12px;color:var(--sub);font-size:.85rem;font-weight:630}.lang-foot{border-top:1px solid var(--stroke);padding:12px 4px 0}
-.lang-foot button{color:var(--accent);font-weight:650;font-size:.94rem}
-.lang-options small{flex-shrink:0}
-@media(max-width:540px){#stage .settings-extract-text label{flex-basis:100%}.lang-options button{padding:8px}.lang-options button bdi{display:block;margin:0}.lang-foot{align-items:start}.lang-options{max-height:200px}}
+.settings .compare-second{flex:1 0 100%;max-width:100%;min-width:0}.compare-second textarea{margin-top:8px}
+@media(max-width:540px){#stage .settings-extract-text label{flex-basis:100%}}
 
 .starting{text-align:center;max-width:34rem;margin:15vh auto;padding:25px}.starting h1{margin:12px auto}.load-tip{margin-top:18px;font-size:.96rem;animation:tip 0s 5s both}@keyframes tip{from{visibility:hidden}to{visibility:visible}}
 #stage .settings-encoding label:first-child{flex-basis:310px;max-width:100%}#stage .settings-encoding .tick{flex-shrink:1;white-space:normal}
@@ -140,7 +121,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 .frame.cropping,.frame.cropping img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 select,button,input,textarea,.frame img,.card,.settings{min-width:0}
 button,a,select,.tick{touch-action:manipulation}
-.settings-extract-text label,.settings-encoding label,.settings-image-text label{flex-basis:190px}
+.settings-extract-text label,.settings-encoding label{flex-basis:190px}
 @media(max-width:1140px){.filterbar{grid-template-columns:repeat(4,minmax(0,1fr))}.filterbar button{white-space:normal}}
 @media(max-width:660px){
  .filterbar{margin-right:0;overscroll-behavior-x:contain;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -148,7 +129,7 @@ button,a,select,.tick{touch-action:manipulation}
  .hero h1,.hero p{overflow-wrap:anywhere}
  .nav .category-menu{position:static}.popup{top:calc(100% - 2px);left:0;right:0;margin-inline:auto;min-width:0;width:min(310px,100%)}
  .list .card a{padding-right:54px}
- #stage .settings.settings-extract-text label,#stage .settings.settings-encoding label,#stage .settings.settings-image-text label{flex-basis:100%}
+ #stage .settings.settings-extract-text label,#stage .settings.settings-encoding label{flex-basis:100%}
  #stage .settings.settings-image-resizer label:not(.tick),#stage .settings.settings-crop label{flex-basis:calc(50% - 6px)}
  #stage .settings.settings-crop label:last-of-type{flex-basis:100%}
  .lang-options{max-height:min(245px,42vh);max-height:min(245px,42svh)}
@@ -217,3 +198,9 @@ button,a,select,.tick{touch-action:manipulation}
 @media(max-width:925px){.nav nav{gap:9px;margin-left:10px}.actions{gap:10px}}
 @media(max-width:660px){.nav nav{gap:0;margin-left:auto}.support-nav{width:40px}.nav .actions{gap:0;margin-left:0}}
 @media(max-width:410px){.nav .support-nav{position:fixed;bottom:12px;right:12px;z-index:5;width:44px;background:var(--accent);color:white;border-radius:50%;box-shadow:0 3px 12px #21154430}footer{padding-bottom:68px}}
+#support-tag{display:inline-block;background:var(--muted);color:var(--accent);font-weight:650;border-radius:30px;padding:5px 13px;font-size:.9rem}
+#support-form #support-shot{display:block;width:100%;margin:7px 0;font-size:14px;color:var(--sub)}
+#support-shot::file-selector-button{border-radius:9px;background:var(--muted);border:1px solid var(--line);color:var(--accent);padding:10px 12px;cursor:pointer;margin-right:10px}
+#support-tip{display:block;margin-top:12px}
+#shot-preview img{display:block;max-width:100%;max-height:170px;margin:10px auto;border-radius:8px}
+#shot-preview button{margin:auto;font-size:14px}

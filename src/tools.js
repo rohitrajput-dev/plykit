@@ -1,15 +1,14 @@
 import {$,$$,icon,escape as esc,bytes,toast,Issue,fail,act} from './ui'
-import {pickerHTML,setupPicker} from './languages'
 import {MB} from './files'
 import {unitSets} from './logic'
 import {decode,imageProcess,imagePdfs,qr} from './media'
 import {withFallback} from '../client/backend.js'
-const imageIds=['image-text','qr-reader','image-converter','image-compressor','image-resizer','image-editor','palette','crop','image-pdf']
+const imageIds=['qr-reader','image-converter','image-compressor','image-resizer','image-editor','palette','crop','image-pdf']
 const archiveIds=['encoding','zip','unzip','gzip','gunzip','checksum']
 const pdfIds=['pdf-png','remove-pages','pdf-merger','pdf-splitter','pdf-pages','rotate-pdf','pdf-jpg','extract-text']
 const generator=['password','uuid']
 const inlineIds=['units','colors','timestamp','numbers']
-const actions={'pdf-png':'Convert to PNG',encoding:'Convert to UTF-8','image-text':'Extract text','qr-reader':'Read QR code','remove-pages':'Remove pages','clean-text':'Clean text',unicode:'Inspect text',compare:'Compare texts',
+const actions={'pdf-png':'Convert to PNG',encoding:'Convert to UTF-8','qr-reader':'Read QR code','remove-pages':'Remove pages','clean-text':'Clean text',unicode:'Inspect text',compare:'Compare texts',
 'image-converter':'Convert image','pdf-merger':'Merge PDFs','image-compressor':'Compress image','json-formatter':'Format JSON','qr-code':'Generate QR code','image-resizer':'Resize image','pdf-splitter':'Split PDF','case-converter':'Convert case',zip:'Create ZIP','image-pdf':'Create PDF','pdf-jpg':'Convert to JPG','word-counter':'Count words',crop:'Crop image','image-editor':'Apply edits',unzip:'Extract files','extract-text':'Extract text','csv-json':'Convert to JSON','json-csv':'Convert to CSV',html:'Format HTML',css:'Format CSS',js:'Format JavaScript',minify:'Minify JSON',base64:'Convert text',url:'Convert text',password:'Generate password',uuid:'Generate UUIDs',palette:'Extract colors',colors:'Convert color',email:'Extract emails',links:'Extract links',replace:'Replace all',lines:'Sort lines','pdf-pages':'Extract pages','rotate-pdf':'Rotate PDF',gzip:'Compress file',gunzip:'Extract file',checksum:'Calculate checksum',numbers:'Convert number',timestamp:'Convert time',units:'Convert value'}
 const samples={'clean-text':'   Good    morning!   \n\n  नमस्ते   दुनिया  ',unicode:'नमस्ते · مرحبًا · 世界 · 👩‍💻',compare:'Project notes\nReview on Tuesday\nSend update',
 'json-formatter':'{"project":"Plykit","tools":["Convert","Edit"],"free":true}',
@@ -44,7 +43,7 @@ auto:'UTF-8 or Unicode with BOM','utf-8':'UTF-8','utf-16le':'UTF-16 LE','utf-16b
 'windows-1253':'Greek · Windows-1253','windows-1254':'Turkish · Windows-1254','windows-1255':'Hebrew · Windows-1255','windows-1256':'Arabic · Windows-1256','windows-1257':'Baltic · Windows-1257','windows-1258':'Vietnamese · Windows-1258','windows-874':'Thai · Windows-874',
 'gb18030':'Chinese · GB18030','big5':'Traditional Chinese · Big5','shift_jis':'Japanese · Shift JIS','euc-jp':'Japanese · EUC-JP','euc-kr':'Korean · EUC-KR'})+check('bom','Add UTF-8 byte order mark',false)+hint('For older text files, choose the original encoding and check the preview. A wrong choice can produce readable but incorrect characters.')
 case 'pdf-jpg':case 'pdf-png':return pages+select('scale','Resolution',{2:'144 DPI',3:'216 DPI',1:'72 DPI'})+hint('One '+(id==='pdf-png'?'PNG':'JPG')+' per page. Multiple images download together as a ZIP.')
-case 'extract-text':case 'image-text':return (id==='extract-text'?pages+select('source','Text source',{auto:'Automatic',native:'Embedded only · fastest',ocr:'OCR on all pages'}):'')+select('detail','Scan quality',{fast:'Fast',detail:'Detailed · small print'})+pickerHTML()+hint(id==='extract-text'?'Automatic reads embedded text first. Scanned pages use OCR as needed.':'Use a clear, upright image. For difficult scans, try Detailed or choose languages manually.')
+case 'extract-text':return pages
 case 'remove-pages':return field('pages','Pages to remove','e.g. 1, 3-5')+hint('The remaining pages stay in their original order.')
 case 'clean-text':return check('trim','Trim each line')+check('spaces','Collapse spaces')+check('blank','Remove empty lines')
 case 'unicode':return hint('Each line shows the position, Unicode code point, character, and UTF-8 bytes.')
@@ -98,15 +97,8 @@ for(const field of $$('textarea,input[type=text],input[type=search]',root)){
  field.setAttribute('autocapitalize','off')
  field.spellcheck=false
 }
-const ocr=id==='extract-text'||id==='image-text'
+const pdfText=id==='extract-text'
 let lastJob=null
-const languagePicker=ocr?setupPicker(q('.languages'),()=>{if(!loading)revision++;clear()}):null
-function updateSource(){
- if(!ocr)return
- const mode=get('source')?.value||'ocr'
- languagePicker.update(mode)
- get('detail').parentNode.hidden=mode==='native'
-}
 function clear(){
 shareFile=null
 for(let u of urls)URL.revokeObjectURL(u);urls=[]
@@ -124,7 +116,6 @@ if(get('quality'))get('quality').parentNode.hidden=value==='png'
 q('#formatnote').textContent=value==='jpeg'?'JPG uses lossy compression and replaces transparent areas with white. Metadata is removed.':value==='webp'?'WebP uses lossy compression. Metadata is removed.':'PNG preserves transparency. Metadata is removed.'
 }
 function init(){
-updateSource()
 if(id==='units')updateUnits()
 if(id==='numbers'){get('from').value='10';get('to').value='16'}
 if(id==='zip')get('level').value='6'
@@ -237,7 +228,6 @@ const el=e.target,n=el.name
 if(el.type!=='file'&&!loading)revision++
 if(el.type==='range')el.previousElementSibling.textContent=el.value+'%'
 if(n==='kind')updateUnits()
-if(n==='source')updateSource()
 if(n==='input'&&get('edge'))get('edge').checked=false
 if(n==='format')fmt()
 if(n==='mode'&&id==='timestamp'){
@@ -253,7 +243,7 @@ cropRect()
 q('#reset').onclick=()=>{
 reset()
 if(busy){idle();return}
-files=[];dims=null;form.reset();languagePicker?.reset();if(id==='timestamp')setNow()
+files=[];dims=null;form.reset();if(id==='timestamp')setNow()
 if(filesOnly){fileList();q('#preview').replaceChildren()}
 init()}
 let shareFile
@@ -275,8 +265,7 @@ let body='',commands=''
 if(r.text!==undefined){
 body=`<textarea dir="auto" readonly aria-label="Result" rows="${Math.max(2,Math.min(12,r.text.split('\n',12).length+1))}" spellcheck="false"></textarea>`
 if(r.colors)body='<div class="swatches">'+r.colors.map(c=>`<button style="background:${c}" data-color="${c}" title="Copy ${c}" aria-label="Copy ${c}"></button>`).join('')+'</div>'+body
-commands=`<button class="primary" id="copy">${icon('Copy',17)}Copy</button>`+(id==='password'?'':link(new Blob([...(id==='json-csv'||ocr||r.bom?['\uFEFF']:[]),r.text],{type:id==='json-csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'}),r.name||'plykit-'+id+'.'+(txtExt[id]||'txt'),'Download','secondary'))
-if(r.retry)commands+='<button type="button" id="retry" class="secondary">Retry with OCR</button>'
+commands=`<button class="primary" id="copy">${icon('Copy',17)}Copy</button>`+(id==='password'?'':link(new Blob([...(id==='json-csv'||pdfText||r.bom?['\uFEFF']:[]),r.text],{type:id==='json-csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'}),r.name||'plykit-'+id+'.'+(txtExt[id]||'txt'),'Download','secondary'))
 }else if(r.items){
 body=`<p>${r.items.length} files found. Only open files from sources you trust.</p><div class="entries">`+r.items.map(x=>`<div class="file"><div><strong><bdi>${esc(x.label)}</bdi></strong> <span>${bytes(x.blob.size)}</span></div>${link(x.blob,x.name,'Save','smallbtn')}</div>`).join('')+'</div>'
 }else{
@@ -290,12 +279,8 @@ if(q('#share'))q('#share').onclick=async()=>{
  try{await navigator.share({files:[shareFile]})}
  catch(e){if(e?.name!=='AbortError')toast('Could not open the share sheet. Use Download to save this file.')}
 }
-if(q('#retry'))q('#retry').onclick=()=>{
-  get('source').value='ocr';updateSource()
-  if(form.requestSubmit)form.requestSubmit();else q('button[type=submit]').click()
-}
 if(q('#copy')){
-if(ocr)q('#result textarea').lang=''
+if(pdfText)q('#result textarea').lang=''
 q('#result textarea').value=r.text;q('#copy').onclick=()=>copy(r.text,q('#result textarea'))
 $$('[data-color]',root).forEach(b=>b.onclick=()=>copy(b.dataset.color))}
 section.hidden=false
@@ -328,20 +313,15 @@ if(filesOnly&&!files.length)fail('Choose '+(multi?'files':'a file')+' to get sta
 if(id==='pdf-merger'&&files.length<2)fail('Add at least two PDFs to merge. Arrange them in the order you want.')
 if(!form.checkValidity()){form.reportValidity();return}
 const o=opts(),input=o.input||'';delete o.input
-if(ocr){
-  languagePicker.close();o.codes=languagePicker.codes()
-  if(o.source!=='native'&&!o.codes.length)fail('Choose at least one OCR language.')
-}
 if(id==='pdf-pages'&&!o.pages.trim())fail('Enter at least one page number, such as 1 or 2-4.')
 busy=true;q('fieldset').disabled=true;q('.primary').disabled=true;q('.primary').textContent='Processing…';q('#reset').textContent='Cancel'
 let result
 const status=message=>{if(rev===revision)q('.primary').textContent=message}
-if(ocr){
+if(pdfText){
  const key=JSON.stringify(o),file=files[0]
  if(lastJob?.file===file&&lastJob.key===key)result=lastJob.result
  else{
-   if(id==='image-text')result=await (await import('./pdftext')).imageText(file,o,signal,status)
-   else result=await (await import('./readpdf')).readPDF(id,file,o,signal,status)
+   result=await (await import('./readpdf')).readPDF(id,file,o,signal,status)
    if(rev===revision&&!result.temporary)lastJob={key,file,result}
  }
 }

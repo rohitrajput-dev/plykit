@@ -9,8 +9,7 @@ const send=async(path,body,status=200,headers={})=>{
  assert.match(r.headers.get('cache-control'),/no-store/)
  return r
 }
-assert.equal((await (await send('health')).json()).features.ocr,false)
-await send('ocr','',503)
+await send('ocr','',404)
 await send('qr',undefined,405)
 await send('qr','x'.repeat(513),413)
 await send('qr','hello',403,{origin:'https://other.example'})
